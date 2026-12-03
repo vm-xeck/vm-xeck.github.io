@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>自作言語でBrainf*ckインタプリタ（手抜き） | ブログ</title>
+<link href="/style.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&display=swap" rel="stylesheet">
+</head>
+<body>
+<h1>自作言語でBrainf*ckインタプリタ（手抜き）</h1><a class="m2-tag" href="/tag/計算機">#計算機</a> <a class="m2-tag" href="/tag/ポエム">#ポエム</a><br><h2>これはなに</h2><a class="m2-link" href="https://qiita.com/advent-calender/2026/tuat">農工大 Advent Calender 2026 Advent Calender 2026</a>4日目のやつです　名前ミスってますよ<br>めっちゃやる気だったはずがなぜかあまりに時間がないので3秒でできるやつをやります<br><a class="m2-link" href="https://blog.ojii3.dev/2026-12-02-0">ガチのポエム</a>がすでに投下されているため何やってもいいような気がしている<br><br><h2>はい</h2>言語は<a class="m2-link" href="https://github.com/vm-xeck/wreck1kn">Wreck1</a>です<br>シンタックスハイライトをまだ実装していないので心の目で見てください<br>
+<code class="m2-code"><pre>
+func max(a: int64, b: int64): int64 {if(a >= b) {return a} else {return b}}
+func jump_to(backward: bool, code: []char, i: int64): int64 {
+    var step: int64 var target: char var hurdle: char
+    if(backward) {do step <- -1 do target <- '[' do hurdle <- ']'}
+    else         {do step <-  1 do target <- ']' do hurdle <- '['}
+    var level: uint64 :: 1u
+    while(i > 0 & i < ^code-1 & level > 0u) {
+        do i <- i + step
+        if  (code[i] = target) {do level <- level - 1u}
+        elif(code[i] = hurdle) {do level <- level + 1u}
+    }
+    return i
+}
+
+func main(): uint8 {
+    var p: int64 :: 0
+    var ary: []uint8 :: [0]
+    const code: []char :: input()
+
+    var i: int64 :: 0
+    while(i < ^code) {
+        if  (code[i] = '>') {
+            if(p >= ^ary) {do ary <- ary ~ [0uy]}
+            do p <- p + 1
+        }
+        elif(code[i] = '<') {do p <- max(p - 1uy, 0uy)}
+        elif(code[i] = '+') {do ary[p] <- ary[p] + 1uy}
+        elif(code[i] = '-') {do ary[p] <- ary[p] - 1uy}
+        elif(code[i] = '.') {do print_char(uint8_to_char(ary[p]))}
+        elif(code[i] = ',') {do ary[p] <- char_to_uint8(input_char())}
+        elif(code[i] = '[') {
+            if(ary[p] = 0uy) {do i <- jump_to(false, code, i)}
+        }
+        elif(code[i] = ']') {do i <- jump_to(true, code, i) - 1}
+        do i <- i + 1
+    }
+    return 0uy
+}
+
+</pre></code>じつは現行のコンパイラで実現できてない仕様をけっこう使ってしまった（標準入力からの値取得、配列を関数の引数にするやつなど）<br>あとswitchがないせいでPythonみたいになってるのをどうにかしたいかも<br>実行結果はそのうち載せられたらいいな<br><br><h2>おわりに</h2>みんなは計画的にタスクを消化しようね
+<footer><a class="m2-link" href="/index.html">トップにもどる</a></footer>
+</body>
+</html>
